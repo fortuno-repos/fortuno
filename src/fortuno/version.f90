@@ -12,7 +12,7 @@ module fortuno_version
   public :: version_string
 
   !> Major, minor and patch version numbers
-  integer, parameter :: versions(3) = [0, 1, 0]
+  integer, parameter :: versions(3) = [0, 1, 90]
 
 contains
 

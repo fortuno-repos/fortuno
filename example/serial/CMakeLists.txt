@@ -2,25 +2,23 @@
 # Licensed under the BSD-2-Clause Plus Patent license.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
-list(APPEND CMAKE_MESSAGE_CONTEXT Serial)
+# Example for a project with unit tests using the serial interface of Fortuno and pure Fortran
 
-add_library(fortuno_example_serial_mylib)
-set_target_properties(
-  fortuno_example_serial_mylib PROPERTIES
-  OUTPUT_NAME mylib
-)
-target_sources(
-  fortuno_example_serial_mylib PRIVATE
-  mylib.f90
-)
+cmake_minimum_required(VERSION 3.25...4.1)
 
-add_executable(fortuno_example_serial_testapp)
-set_target_properties(
-  fortuno_example_serial_testapp PROPERTIES
-  OUTPUT_NAME testapp
-)
-target_sources(
-  fortuno_example_serial_testapp PRIVATE
+project(fortuno_example_serial LANGUAGES Fortran)
+
+# Use Fortuno from the enclosing source tree, if available, or find an installed one
+if (NOT TARGET Fortuno::fortuno_serial)
+  find_package(Fortuno REQUIRED COMPONENTS serial)
+endif ()
+
+# The library to be tested
+add_library(example_serial_mylib mylib.f90)
+
+# The app running the unit tests
+add_executable(
+  example_serial_testapp
   testapp.f90
   test_fixtured.f90
   test_fixtured_module.f90
@@ -28,6 +26,10 @@ target_sources(
   test_parametrized.f90
   test_simple.f90
 )
-target_link_libraries(
-  fortuno_example_serial_testapp PRIVATE fortuno_example_serial_mylib Fortuno::fortuno_serial
-)
+target_link_libraries(example_serial_testapp PRIVATE example_serial_mylib Fortuno::fortuno_serial)
+
+# Note: some of the tests fail on purpose to demonstrate how Fortuno reports failures
+if (PROJECT_IS_TOP_LEVEL)
+  enable_testing()
+  add_test(NAME example_serial COMMAND example_serial_testapp)
+endif ()

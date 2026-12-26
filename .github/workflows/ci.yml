@@ -23,27 +23,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: gnu
           mpi: nompi
           interface: serial
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: gnu
           mpi: mpich
           interface: mpi
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: gnu
           mpi: openmpi
           interface: mpi
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: intel
           mpi: nompi
           interface: serial
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: intel
           mpi: impi
           interface: mpi
-        - os: ubuntu-24.04
+        - os: ubuntu-latest
           compiler: intel
           mpi: nompi
           interface: coarray
@@ -70,11 +70,10 @@ jobs:
         if: ${{ contains(matrix.compiler, 'intel') }}
         uses: rscohn2/setup-oneapi@v0
         with:
-          # Restricting to 2024 as fpm fails to build MPI-programs with oneAPI 2025.0
           components: |
-            ifx@2024.2.1
-            icx@2024.2.1
-            impi@2021.13.1
+            ifx
+            icx
+            impi
 
       - name: Setup Intel environment
         if: ${{ contains(matrix.compiler, 'intel') }}
@@ -90,16 +89,15 @@ jobs:
 
       - name: Setup GNU compiler on Ubuntu
         if: ${{ contains(matrix.os, 'ubuntu') && contains(matrix.compiler, 'gnu')}}
-        uses: fortran-lang/setup-fortran@v1
-        with:
-          compiler: gcc
-          version: 14
+        run: |
+          sudo apt-get update
+          sudo apt-get install gfortran
 
       - name: Setup GNU compiler on macOS
         if: ${{ contains(matrix.os, 'macos') && contains(matrix.compiler, 'gnu')}}
         run: |
-          brew install --force gcc@15
-          echo "FC=gfortran-15" >> ${GITHUB_ENV}
+          brew install gcc
+          echo "FC=gfortran" >> ${GITHUB_ENV}
 
       - name: Setup GNU environment
         if: ${{ contains(matrix.compiler, 'gnu') }}
@@ -120,7 +118,6 @@ jobs:
       - name: Setup MPICH on Ubuntu
         if: ${{ contains(matrix.os, 'ubuntu') && contains(matrix.mpi, 'mpich') }}
         run: |
-          sudo apt-get update
           sudo apt-get install -y mpich
 
       - name: Setup OpenMPI on Ubuntu
@@ -154,7 +151,7 @@ jobs:
       - name: Setup mpi interface options
         if: ${{ contains(matrix.interface, 'mpi') }}
         run: |
-          echo "CMAKE_OPTIONS=-DFORTUNO_WITH_MPI=ON" >> ${GITHUB_ENV}
+          echo "CMAKE_OPTIONS=-DFORTUNO_WITH_MPI=ON -DMPIEXEC_PREFLAGS=${MPI_RUN_OPTIONS}" >> ${GITHUB_ENV}
           echo "MESON_OPTIONS_NOFALLBACK=" >> ${GITHUB_ENV}
           echo "MESON_OPTIONS_FALLBACK=-Dfortuno:with_mpi=true" >> ${GITHUB_ENV}
           echo "INTERFACE=mpi" >> ${GITHUB_ENV}
@@ -163,7 +160,7 @@ jobs:
       - name: Setup coarray interface options
         if: ${{ contains(matrix.interface, 'coarray') }}
         run: |
-          echo "CMAKE_OPTIONS=-DFORTUNO_WITH_COARRAY=ON -DFORTUNO_FFLAGS_COARRAY='-coarray' -DFORTUNO_LDFLAGS_COARRAY='-coarray'" >> ${GITHUB_ENV}
+          echo "CMAKE_OPTIONS=-DFORTUNO_WITH_COARRAY=ON -DFORTUNO_COARRAY_FLAGS=-coarray" >> ${GITHUB_ENV}
           echo "MESON_OPTIONS_NOFALLBACK=-Dfflags_coarray=-coarray -Dldflags_coarray=-coarray" >> ${GITHUB_ENV}
           echo "MESON_OPTIONS_FALLBACK=-Dfflags_coarray=-coarray -Dldflags_coarray=-coarray -Dfortuno:with_coarray=true -Dfortuno:fflags_coarray=-coarray -Dfortuno:ldflags_coarray=-coarray" >> ${GITHUB_ENV}
           echo "FPM_FFLAGS=${FPM_FFLAGS} -coarray" >> ${GITHUB_ENV}
@@ -172,27 +169,21 @@ jobs:
           echo "RUN_PREFIX=" >> ${GITHUB_ENV}
 
       - name: Setup build tools
-        run: |
-          # Workaround: PyPI version of fpm 0.12 segfaults with MPI dependency, version pinned
-          # temporarily to 0.11.
-          # See: https://github.com/fortran-lang/fpm/issues/1207
-          pip install cmake fpm==0.11 meson ninja fypp
+        run: pip install cmake meson ninja fypp
+
+      - name: Setup fpm
+        # Note: The PyPI version of fpm (0.12 - 0.14) segfaults with MPI dependency
+        # See: https://github.com/fortran-lang/fpm/issues/1207
+        uses: fortran-lang/setup-fpm@v12
+        with:
+          fpm-version: v0.14.0
 
       - name: Build Fortuno
         run: |
           FC=${CMAKE_FC} FFLAGS=${CMAKE_FFLAGS} cmake ${CMAKE_OPTIONS} -DCMAKE_INSTALL_PREFIX=${INSTALL_DIR} -B ${BUILD_DIR} -G Ninja
           cmake --build ${BUILD_DIR} --verbose
           cmake --install ${BUILD_DIR} --verbose
-          ctest --test-dir ${BUILD_DIR} --verbose
-          rm -rf ${BUILD_DIR}
-
-      - name: Test CMake export
-        run: |
-          CMAKE_PREFIX_PATH=${INSTALL_DIR} FC=${CMAKE_FC} FFLAGS=${CMAKE_FFLAGS} cmake -B ${BUILD_DIR} -G Ninja test/export/${INTERFACE}
-          cmake --build ${BUILD_DIR}
-          ${RUN_PREFIX} ${BUILD_DIR}/app/testapp
-          ${RUN_PREFIX} ${BUILD_DIR}/app/testapp_fpp
-          ${RUN_PREFIX} ${BUILD_DIR}/app/testapp_fypp
+          ctest --test-dir ${BUILD_DIR} --output-on-failure
           rm -rf ${BUILD_DIR}
 
       - name: Test fpm export
@@ -230,11 +221,69 @@ jobs:
           rm -rf subprojects ${BUILD_DIR}
 
 
+  #
+  # Build and test Fortuno with various CMake settings
+  #
+  cmake-variants:
+
+    runs-on: ubuntu-latest
+    env:
+      BUILD_DIR: _build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: static
+          cmake: cmake
+          generator: Ninja
+          config: RelWithDebInfo
+          options: -DFORTUNO_BUILD_SHARED_LIBS=OFF
+        - name: multi-config
+          cmake: cmake
+          generator: Ninja Multi-Config
+          config: Debug
+          options:
+        - name: minimal-cmake
+          # Lowest version supported by Fortuno
+          cmake: cmake==3.25.*
+          generator: Unix Makefiles
+          config: RelWithDebInfo
+          options:
+
+    name: cmake-${{ matrix.name }}
+
+    steps:
+
+      - name: Check-out code
+        uses: actions/checkout@v4
+
+      - name: Setup GNU compiler
+        uses: fortran-lang/setup-fortran@v1
+        with:
+          compiler: gcc
+          version: 14
+
+      - name: Setup OpenMPI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openmpi-common openmpi-bin libopenmpi-dev
+
+      - name: Setup build tools
+        run: pip install "${{ matrix.cmake }}" ninja fypp
+
+      - name: Build and test Fortuno
+        run: |
+          cmake --version
+          FC=mpifort cmake -B ${BUILD_DIR} -G "${{ matrix.generator }}" -DFORTUNO_WITH_MPI=ON -DMPIEXEC_PREFLAGS=--oversubscribe ${{ matrix.options }}
+          cmake --build ${BUILD_DIR} --config ${{ matrix.config }} --verbose
+          ctest --test-dir ${BUILD_DIR} -C ${{ matrix.config }} --output-on-failure
+
+
   deploy-fpm-repos:
-    needs: build-and-test
+    needs: [build-and-test, cmake-variants]
     if: github.repository == 'fortuno-repos/fortuno' && github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       DEPLOYMENT_KEY_PREFIX: DEPLOY_KEY
       DEPLOYMENT_TARGET_REPO_PREFIX: fortuno-fpm

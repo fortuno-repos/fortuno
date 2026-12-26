@@ -13,7 +13,7 @@ testapp_fpp_deps = []
 
 fortuno_serial_dep = dependency(
   'fortuno_serial',
-  version: '= 0.1.0',
+  version: '= 0.1.90',
   fallback: ['fortuno', 'fortuno_serial_dep']
 )
 testapp_deps += fortuno_serial_dep

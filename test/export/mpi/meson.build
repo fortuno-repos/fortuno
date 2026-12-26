@@ -17,7 +17,7 @@ testapp_fpp_deps += fortran_mpi_dep
 
 fortuno_mpi_dep = dependency(
   'fortuno_mpi',
-  version: '= 0.1.0',
+  version: '= 0.1.90',
   fallback: ['fortuno', 'fortuno_mpi_dep']
 )
 testapp_deps += fortuno_mpi_dep

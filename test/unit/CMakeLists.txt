@@ -15,4 +15,5 @@ target_sources(
   testapp.f90
 )
 target_link_libraries(fortuno_test_unit_testapp PRIVATE Fortuno::fortuno_serial)
-add_test(NAME unit COMMAND testapp)
+add_test(NAME unit COMMAND fortuno_test_unit_testapp)
+fortuno_set_single_image(unit)

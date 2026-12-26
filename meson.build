@@ -5,7 +5,7 @@
 project(
   'fortuno',
   'fortran',
-  version: '0.1.0',
+  version: '0.1.90',
 )
 
 with_serial = get_option('with_serial')
