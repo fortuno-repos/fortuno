@@ -257,16 +257,10 @@ jobs:
       - name: Check-out code
         uses: actions/checkout@v4
 
-      - name: Setup GNU compiler
-        uses: fortran-lang/setup-fortran@v1
-        with:
-          compiler: gcc
-          version: 14
-
-      - name: Setup OpenMPI
+      - name: Setup GNU compiler and OpenMPI
         run: |
           sudo apt-get update
-          sudo apt-get install -y openmpi-common openmpi-bin libopenmpi-dev
+          sudo apt-get install -y gfortran openmpi-common openmpi-bin libopenmpi-dev
 
       - name: Setup build tools
         run: pip install "${{ matrix.cmake }}" ninja fypp
