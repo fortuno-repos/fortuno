@@ -1,0 +1,58 @@
+# This file is part of Fortuno.
+# Licensed under the BSD-2-Clause Plus Patent license.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+@PACKAGE_INIT@
+
+# Whether the serial interface (component "serial", target Fortuno::fortuno_serial) was built
+set(Fortuno_WITH_SERIAL @FORTUNO_WITH_SERIAL@)
+
+# Whether the MPI interface (component "mpi", target Fortuno::fortuno_mpi) was built
+set(Fortuno_WITH_MPI @FORTUNO_WITH_MPI@)
+
+# Whether the coarray interface (component "coarray", target Fortuno::fortuno_coarray) was built.
+# In this case, all Fortuno targets carry the coarray compile and link flags Fortuno was built with,
+# as all code using Fortuno must be compiled and linked with them.
+set(Fortuno_WITH_COARRAY @FORTUNO_WITH_COARRAY@)
+
+# Options needed to compile coarray code, which does not link to Fortuno (e.g. the tested library)
+set(Fortuno_COARRAY_COMPILE_OPTIONS "@FORTUNO_COARRAY_COMPILE_OPTIONS@")
+
+# The config file is found case-insensitively (find_package(Fortuno), find_package(fortuno), ...).
+# The results of the component lookup must use the package name as passed to find_package().
+set(${CMAKE_FIND_PACKAGE_NAME}_serial_FOUND ${Fortuno_WITH_SERIAL})
+set(${CMAKE_FIND_PACKAGE_NAME}_mpi_FOUND ${Fortuno_WITH_MPI})
+set(${CMAKE_FIND_PACKAGE_NAME}_coarray_FOUND ${Fortuno_WITH_COARRAY})
+foreach (_fortuno_comp IN LISTS ${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS)
+  if (${CMAKE_FIND_PACKAGE_NAME}_FIND_REQUIRED_${_fortuno_comp}
+      AND NOT ${CMAKE_FIND_PACKAGE_NAME}_${_fortuno_comp}_FOUND)
+    string(APPEND ${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE
+      "Fortuno was built without the requested component '${_fortuno_comp}'. "
+    )
+  endif ()
+endforeach ()
+unset(_fortuno_comp)
+check_required_components(${CMAKE_FIND_PACKAGE_NAME})
+
+# Stop before defining any targets, if a component is missing. Otherwise, they would conflict with the
+# targets of a Fortuno build used as fallback (e.g. via FetchContent).
+if (DEFINED ${CMAKE_FIND_PACKAGE_NAME}_FOUND AND NOT ${CMAKE_FIND_PACKAGE_NAME}_FOUND)
+  return()
+endif ()
+
+# MPI is required, if the MPI interface is requested explicitly (component "mpi"). If no components
+# are requested, MPI is only looked up quietly, so that projects using the other interfaces can be
+# built without MPI.
+if (Fortuno_WITH_MPI)
+  if ("mpi" IN_LIST ${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS)
+    include(CMakeFindDependencyMacro)
+    find_dependency(MPI COMPONENTS Fortran)
+  elseif (NOT ${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS AND NOT TARGET MPI::MPI_Fortran)
+    find_package(MPI QUIET COMPONENTS Fortran)
+  endif ()
+endif ()
+
+include("${CMAKE_CURRENT_LIST_DIR}/fortuno-targets.cmake")
+
+# Directory containing the Fypp include files (to be passed to Fypp via -I)
+set_and_check(Fortuno_FYPP_INCLUDE_DIR "@PACKAGE_fypp_include_dir@")

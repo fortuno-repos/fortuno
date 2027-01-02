@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+# This file is part of Fortuno.
+# Licensed under the BSD-2-Clause Plus Patent license.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+"""Sets the version of Fortuno in all files referring to it.
+
+The version might be a number representing a development version (e.g. 0.1.90 to represent the
+development stage between 0.1.0 and 0.2.0).
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT: Path = Path(__file__).resolve().parent.parent
+
+# Version number (major.minor.patch)
+VERSION_REGEX: str = r"\d+\.\d+\.\d+"
+
+# Placeholders for the version number in the references: placeholder -> (separator of the version
+# number components, regular expression matching the version number)
+PLACEHOLDERS: dict[str, tuple[str, str]] = {
+    "{version}": (".", VERSION_REGEX),
+    "{version_list}": (", ", r"\d+, \d+, \d+"),
+}
+
+# Version references: glob patterns of the files (relative to ROOT) and the regular expression of
+# the reference in them, containing one of the placeholders above
+REFERENCES: dict[str, str] = {
+    "VERSION": r"^{version}$",
+    "meson.build": r"^  version: '{version}',$",
+    "src/fortuno/version.f90": r"versions\(3\) = \[{version_list}\]",
+    "test/export/*/meson.build": r"^  version: '= {version}',$",
+    "devel/fpm-repo/*/addons/fpm.toml": r'^version = "{version}"$',
+}
+
+
+class Reference(NamedTuple):
+    """Version reference found in a file."""
+
+    # File containing the reference
+    path: Path
+
+    # Content of the file
+    text: str
+
+    # Position (start, end) of the version number in the text
+    span: tuple[int, int]
+
+    # Separator of the version number components
+    separator: str
+
+
+def main() -> None:
+    args = parse_arguments()
+    version, references = find_references()
+    if not args.force and as_tuple(args.new_version) <= as_tuple(version):
+        sys.exit(
+            f"New version {args.new_version} must be newer than the current version {version} "
+            "(use --force to override)"
+        )
+    print("Updating references:")
+    for reference in references:
+        replace_version(reference, args.new_version)
+    print(f"Version: {version} -> {args.new_version}")
+
+
+def parse_arguments() -> argparse.Namespace:
+    """Returns the parsed command line arguments."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="skip the version order check (e.g. to set a version older than the current one)",
+    )
+    parser.add_argument(
+        "new_version",
+        type=version_arg,
+        help="new version number (MAJOR.MINOR.PATCH)",
+    )
+    return parser.parse_args()
+
+
+def version_arg(arg: str) -> str:
+    """Checks whether a command line argument is a valid version number."""
+    if not re.fullmatch(VERSION_REGEX, arg, re.ASCII):
+        raise argparse.ArgumentTypeError(
+            f"invalid version number '{arg}' (expected MAJOR.MINOR.PATCH)"
+        )
+    # Leading zeros would be lost in some of the references
+    return ".".join(str(component) for component in as_tuple(arg))
+
+
+def as_tuple(version: str) -> tuple[int, int, int]:
+    """Returns a version number as a tuple of integers (for comparisons)."""
+    major, minor, patch = version.split(".")
+    return int(major), int(minor), int(patch)
+
+
+def find_references() -> tuple[str, list[Reference]]:
+    """Returns the current version and all references, after checking that they are consistent."""
+    current_version = ""
+    references: list[Reference] = []
+    for file_glob, pattern in REFERENCES.items():
+        paths = sorted(ROOT.glob(file_glob))
+        if not paths:
+            sys.exit(f"No files found matching '{file_glob}'")
+        regex, separator = compile_pattern(pattern)
+        for path in paths:
+            relpath = path.relative_to(ROOT)
+            text = path.read_text(encoding="utf-8")
+            matches = list(regex.finditer(text))
+            if len(matches) != 1:
+                sys.exit(f"{relpath}: found {len(matches)} version references instead of one")
+            match = matches[0]
+            version = match["version"].replace(separator, ".")
+            current_version = current_version or version
+            if version != current_version:
+                sys.exit(
+                    f"{relpath}:{line_number(text, match.start())}: "
+                    f"found version {version} instead of {current_version}"
+                )
+            references.append(Reference(path, text, match.span("version"), separator))
+    return current_version, references
+
+
+def compile_pattern(pattern: str) -> tuple[re.Pattern[str], str]:
+    """Returns the compiled reference pattern and the separator of the version components."""
+    for placeholder, (separator, version_regex) in PLACEHOLDERS.items():
+        if placeholder in pattern:
+            regex = pattern.replace(placeholder, f"(?P<version>{version_regex})")
+            return re.compile(regex, re.MULTILINE), separator
+    sys.exit(f"No version placeholder in the reference pattern '{pattern}'")
+
+
+def line_number(text: str, pos: int) -> int:
+    """Returns the number of the line containing a given position of a text."""
+    return text.count("\n", 0, pos) + 1
+
+
+def replace_version(reference: Reference, new_version: str) -> None:
+    """Sets the version in a reference."""
+    path, text, (start, end), separator = reference
+    path.write_text(
+        text[:start] + new_version.replace(".", separator) + text[end:], encoding="utf-8"
+    )
+    print(f"  {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

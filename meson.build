@@ -5,13 +5,13 @@
 project(
   'fortuno',
   'fortran',
-  version: '0.1.0',
+  version: '0.1.90',
 )
 
 with_serial = get_option('with_serial')
 with_mpi = get_option('with_mpi')
 with_coarray = get_option('with_coarray')
-with_examples = get_option('with_examples')
+build_examples = get_option('build_examples')
 
 fortuno_sources = []
 fortuno_serial_sources = []
@@ -100,6 +100,6 @@ if with_coarray
 
 endif
 
-if with_examples
+if build_examples
   subdir('example')
 endif

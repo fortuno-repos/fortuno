@@ -1,6 +1,19 @@
+# This file is part of Fortuno.
+# Licensed under the BSD-2-Clause Plus Patent license.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+moduledir=${libdir}/@FORTUNO_INSTALL_MODULEDIR@
+# Coarray flags (empty if Fortuno was built without coarray support). If set, all code using Fortuno
+# must be compiled and linked with them.
+coarray_flags=@FORTUNO_COARRAY_FLAGS_PC@
+coarray_link_libraries=@FORTUNO_COARRAY_LINK_LIBRARIES_PC@
+
 Name: @PROJECT_NAME@
 Description: @PROJECT_DESCRIPTION@
 Version: @PROJECT_VERSION@
 
-Cflags: -I@CMAKE_INSTALL_FULL_LIBDIR@/@FORTUNO_INSTALL_MODULEDIR@
-Libs: -L@CMAKE_INSTALL_FULL_LIBDIR@ -lfortuno
+Cflags: -I${moduledir} -I${includedir} ${coarray_flags}
+Libs: -L${libdir} -lfortuno ${coarray_flags} ${coarray_link_libraries}

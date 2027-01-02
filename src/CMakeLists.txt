@@ -2,134 +2,105 @@
 # Licensed under the BSD-2-Clause Plus Patent license.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
-set(_installed_targets)
-
 # Folder for generated mod-files
 set(moduledir "${CMAKE_CURRENT_BINARY_DIR}/modules")
 
-add_library(fortuno)
-set_target_properties(
-  fortuno
-  PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    # TODO: change to ${PROJECT_VERSION_MAJOR} once project version reaches 1.0
-    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    EXPORT_NAME fortuno
-    OUTPUT_NAME fortuno
-    Fortran_MODULE_DIRECTORY "${moduledir}"
-)
-target_compile_options(fortuno PRIVATE ${FORTUNO_FFLAGS_THREADSAFE})
-target_link_options(fortuno PRIVATE ${FORTUNO_LDFLAGS_THREADSAFE})
-target_include_directories(
-  fortuno PUBLIC
-  $<BUILD_INTERFACE:${moduledir}>
-  $<INSTALL_INTERFACE:${CMAKE_INSTALL_LIBDIR}/${FORTUNO_INSTALL_MODULEDIR}>
-)
-target_sources(fortuno PRIVATE fortuno.f90)
-add_subdirectory(fortuno)
+# Sets up the common properties of the Fortuno libraries
+function (fortuno_setup_library target)
 
-add_library(Fortuno::fortuno ALIAS fortuno)
-list(APPEND _installed_targets "fortuno")
-# Propagate include directory, so that all user projects using Fortuno can automatically access it
-target_link_libraries(fortuno PUBLIC Fortuno::fortuno_include_dir)
+  add_library(Fortuno::${target} ALIAS ${target})
 
-
-if (FORTUNO_WITH_SERIAL)
-
-  add_library(fortuno_serial)
+  target_include_directories(
+    ${target} PUBLIC
+    $<BUILD_INTERFACE:${moduledir}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_LIBDIR}/${FORTUNO_INSTALL_MODULEDIR}>
+  )
   set_target_properties(
-    fortuno_serial
+    ${target}
     PROPERTIES
       VERSION ${PROJECT_VERSION}
       # TODO: change to ${PROJECT_VERSION_MAJOR} once project version reaches 1.0
       SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-      EXPORT_NAME fortuno_serial
-      OUTPUT_NAME fortuno_serial
+      EXPORT_NAME ${target}
+      OUTPUT_NAME ${target}
       Fortran_MODULE_DIRECTORY "${moduledir}"
   )
-  target_link_libraries(fortuno_serial PUBLIC Fortuno::fortuno)
-  target_include_directories(
-    fortuno_serial PUBLIC
-    $<BUILD_INTERFACE:${moduledir}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_LIBDIR}/${FORTUNO_INSTALL_MODULEDIR}>
+
+endfunction ()
+
+
+add_library(fortuno)
+target_sources(fortuno PRIVATE fortuno.f90)
+add_subdirectory(fortuno)
+target_compile_options(fortuno PRIVATE ${FORTUNO_THREADSAFE_FLAGS})
+target_link_options(fortuno PRIVATE ${FORTUNO_THREADSAFE_FLAGS})
+# Propagate include directory, so that all user projects using Fortuno can automatically access it
+target_link_libraries(fortuno PUBLIC Fortuno::fortuno_include_dir)
+if (FORTUNO_WITH_COARRAY)
+  # In a coarray enabled build, all libraries and the code using them must be compiled (Fortran
+  # sources only) and linked with the coarray flags, as some compilers (e.g. gfortran) change the
+  # layout of derived types with allocatable components in coarray mode. All other Fortuno libraries
+  # link to fortuno, so the flags are set (publicly) here. At link time, the flags and the coarray
+  # link libraries are only applied to executables, as they may pull in a static coarray runtime
+  # (e.g. gfortran's libcaf_shmem.a), which can not be linked into shared libraries.
+  target_compile_options(
+    fortuno PUBLIC "$<$<COMPILE_LANGUAGE:Fortran>:${FORTUNO_COARRAY_COMPILE_OPTIONS}>"
   )
+  target_link_options(
+    fortuno PUBLIC
+    "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:${FORTUNO_COARRAY_LINK_OPTIONS}>"
+  )
+  target_link_libraries(
+    fortuno INTERFACE
+    "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:${FORTUNO_COARRAY_LINK_ITEMS}>"
+  )
+endif ()
+fortuno_setup_library(fortuno)
+set(install_targets fortuno)
+
+if (FORTUNO_WITH_SERIAL)
+  add_library(fortuno_serial)
   target_sources(fortuno_serial PRIVATE fortuno_serial.f90)
   add_subdirectory(fortuno_serial)
-
-  add_library(Fortuno::fortuno_serial ALIAS fortuno_serial)
-  list(APPEND _installed_targets "fortuno_serial")
-
+  target_link_libraries(fortuno_serial PUBLIC Fortuno::fortuno)
+  fortuno_setup_library(fortuno_serial)
+  list(APPEND install_targets fortuno_serial)
 endif ()
-
 
 if (FORTUNO_WITH_MPI)
-
   add_library(fortuno_mpi)
-  set_target_properties(
-    fortuno_mpi PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    # TODO: change to ${PROJECT_VERSION_MAJOR} once project version reaches 1.0
-    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    EXPORT_NAME fortuno_mpi
-    OUTPUT_NAME fortuno_mpi
-    Fortran_MODULE_DIRECTORY "${moduledir}"
-  )
-  target_link_libraries(fortuno_mpi PRIVATE MPI::MPI_Fortran)
-  target_link_libraries(fortuno_mpi PUBLIC Fortuno::fortuno)
-  target_include_directories(
-    fortuno_mpi PUBLIC
-    $<BUILD_INTERFACE:${moduledir}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_LIBDIR}/${FORTUNO_INSTALL_MODULEDIR}>
-  )
   target_sources(fortuno_mpi PRIVATE fortuno_mpi.f90)
   add_subdirectory(fortuno_mpi)
-
-  add_library(Fortuno::fortuno_mpi ALIAS fortuno_mpi)
-  list(APPEND _installed_targets "fortuno_mpi")
-
+  # MPI is public, as the interface of the library contains derived types of the mpi_f08 module
+  target_link_libraries(fortuno_mpi PUBLIC Fortuno::fortuno MPI::MPI_Fortran)
+  fortuno_setup_library(fortuno_mpi)
+  list(APPEND install_targets fortuno_mpi)
 endif ()
 
-
 if (FORTUNO_WITH_COARRAY)
-
   add_library(fortuno_coarray)
-  set_target_properties(
-    fortuno_coarray PROPERTIES
-    VERSION ${PROJECT_VERSION}
-    # TODO: change to ${PROJECT_VERSION_MAJOR} once project version reaches 1.0
-    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    EXPORT_NAME fortuno_coarray
-    OUTPUT_NAME fortuno_coarray
-    Fortran_MODULE_DIRECTORY "${moduledir}"
-  )
-  target_compile_options(fortuno_coarray PRIVATE ${FORTUNO_FFLAGS_COARRAY})
-  target_link_options(fortuno_coarray PRIVATE ${FORTUNO_LDFLAGS_COARRAY})
-  target_link_libraries(fortuno_coarray PUBLIC Fortuno::fortuno)
-  target_include_directories(
-    fortuno_coarray PUBLIC
-    $<BUILD_INTERFACE:${moduledir}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_LIBDIR}/${FORTUNO_INSTALL_MODULEDIR}>
-  )
   target_sources(fortuno_coarray PRIVATE fortuno_coarray.f90)
   add_subdirectory(fortuno_coarray)
-
-  add_library(Fortuno::fortuno_coarray ALIAS fortuno_coarray)
-  list(APPEND _installed_targets "fortuno_coarray")
-
+  target_link_libraries(fortuno_coarray PUBLIC Fortuno::fortuno)
+  fortuno_setup_library(fortuno_coarray)
+  list(APPEND install_targets fortuno_coarray)
 endif ()
 
 
 if (FORTUNO_INSTALL)
   install(
-    TARGETS ${_installed_targets}
+    TARGETS ${install_targets}
     EXPORT FortunoTargets
     LIBRARY
       DESTINATION "${CMAKE_INSTALL_LIBDIR}"
       COMPONENT Fortuno_runtime
       NAMELINK_COMPONENT Fortuno_development
-    PUBLIC_HEADER
-      DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    ARCHIVE
+      DESTINATION "${CMAKE_INSTALL_LIBDIR}"
       COMPONENT Fortuno_development
+    RUNTIME
+      DESTINATION "${CMAKE_INSTALL_BINDIR}"
+      COMPONENT Fortuno_runtime
   )
   install(
     DIRECTORY "${moduledir}/"

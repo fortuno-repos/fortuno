@@ -1,7 +1,13 @@
-Name: @PROJECT_NAME@
-Description: @PROJECT_DESCRIPTION@
+# This file is part of Fortuno.
+# Licensed under the BSD-2-Clause Plus Patent license.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+
+Name: @PROJECT_NAME@ (MPI)
+Description: @PROJECT_DESCRIPTION@ (MPI interface, use with an MPI compiler wrapper)
 Version: @PROJECT_VERSION@
 
-Requires: fortuno
-Cflags: -I@CMAKE_INSTALL_FULL_LIBDIR@/@FORTUNO_INSTALL_MODULEDIR@ -I@CMAKE_INSTALL_FULL_INCLUDEDIR@
-Libs: -L@CMAKE_INSTALL_FULL_LIBDIR@ -lfortuno_mpi
+Requires: fortuno = @PROJECT_VERSION@
+Libs: -L${libdir} -lfortuno_mpi
