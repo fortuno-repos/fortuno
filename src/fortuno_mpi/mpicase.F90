@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains the simplest possible parameterless serial test implementation
 module fortuno_mpi_mpicase
   use fortuno, only : test_item
@@ -59,3 +62,5 @@ contains
   end subroutine mpi_case_run
 
 end module fortuno_mpi_mpicase
+
+#endif

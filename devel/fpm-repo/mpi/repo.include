@@ -12,7 +12,7 @@ src/
 src/fortuno.f90
 src/fortuno/
 src/fortuno/**
-src/fortuno_mpi.f90
+src/fortuno_mpi.F90
 src/fortuno_mpi/
 src/fortuno_mpi/**
 test/

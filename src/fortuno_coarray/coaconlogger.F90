@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains the implementation of the test logger for the coarray driver
 module fortuno_coarray_coaconlogger
   use fortuno, only : str, console_logger, failure_info, nl
@@ -107,3 +110,5 @@ contains
   end subroutine coa_console_logger_get_failure_info_repr
 
 end module fortuno_coarray_coaconlogger
+
+#endif

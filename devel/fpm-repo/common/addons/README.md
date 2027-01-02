@@ -6,59 +6,53 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 # Fortuno – flextensible unit testing framework for Fortran
 
-> This repository is automatically deployed from the [Fortuno
-> repository](https://github.com/fortuno-repos/fortuno). Please direct any pull
-> requests, issues, or other contributions to the primary repository.
+> [!WARNING]
+> **This repository is deprecated.** It will not receive any updates in the near
+> future any more. Please use the [Fortuno
+> repository](https://github.com/fortuno-repos/fortuno) directly in your fpm
+> project, as described below.
 
 **Fortuno** (Fortran Unit Testing Objects) is a flexible & extensible,
 object-oriented unit testing framework designed for the Fortran programming
-language. It emphasizes ease of use by minimizing boiler plate code when writing
-tests, while also prioratizing modularity and extensibility. Fortuno provides
-the essential building blocks to help developers create customized unit testing
-solutions.
+language.
 
-This repository is an automatically deployed version for projects built using
-the [Fortran package manager (fpm)](https://fpm.fortran-lang.org/). For projects
-built with other systems like [CMake](https://cmake.org/) or
-[Meson](https://mesonbuild.com/), you should refer to the [primary Fortuno
+This repository was automatically deployed from the Fortuno repository for
+projects built with the [Fortran package manager
+(fpm)](https://fpm.fortran-lang.org/). It is not needed any more, as fpm
+projects can use the Fortuno repository directly. Please direct any pull
+requests, issues, or other contributions to the [Fortuno
 repository](https://github.com/fortuno-repos/fortuno).
 
-If your project uses fpm, simply add one (and only one) of the following
-repositories as a development dependency in your `fpm.toml` file to integrate
-Fortuno into your unit testing process:
 
-- **Serial interface**: If your project only requires the serial interface from
-  the `fortuno_serial` module, add this to your `fpm.toml`:
+## Switching to the Fortuno repository
 
-  ```toml
-  [dev-dependencies]
-  fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-serial.git" }
-  ```
+Make sure to use fpm 0.13 or newer and replace the Fortuno dependency in the
+`fpm.toml` file of your project. Your source files do not have to be changed.
 
-- **MPI interface**: If your project requires the MPI interface from the
-  `fortuno_mpi` module, add the snippet below to your `fpm.toml`. You also must
-  declare the metapackage MPI as dependency:
-
-  ```toml
-  [dependencies]
-  mpi = "*"
-
-  [dev-dependencies]
-  fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-mpi.git" }
-  ```
-
-- **Coarray interface**: If your project needs the coarray interface offered by
-  the `fortuno_coarray` module, use the following dependency. Ensure your
-  project is compiled with the appropriate compiler and linker flags to enable
-  coarray support:
+- **Serial interface** (instead of `fortuno-fpm-serial`):
 
   ```toml
   [dev-dependencies]
-  fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-coarray.git" }
+  fortuno = { git = "https://github.com/fortuno-repos/fortuno.git" }
   ```
 
-For more information, including documentation, issues and pull requests, please
-visit the [Fortuno repository](https://github.com/fortuno-repos/fortuno).
+- **MPI interface** (instead of `fortuno-fpm-mpi`):
+
+  ```toml
+  [dev-dependencies]
+  fortuno = { git = "https://github.com/fortuno-repos/fortuno.git", features = ["mpi"] }
+  ```
+
+- **Coarray interface** (instead of `fortuno-fpm-coarray`):
+
+  ```toml
+  [dev-dependencies]
+  fortuno = { git = "https://github.com/fortuno-repos/fortuno.git", features = ["coarray"] }
+  ```
+
+All other settings of your project (e.g. the MPI metapackage dependency or the
+coarray compiler and linker flags) remain unchanged. See the [Fortuno
+repository](https://github.com/fortuno-repos/fortuno) for more information.
 
 
 ## License

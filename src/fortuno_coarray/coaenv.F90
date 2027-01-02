@@ -2,6 +2,14 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Checked here, as this is the first coarray source file to be compiled
+#if defined(FORTUNO_WITH_MPI) && defined(FORTUNO_WITH_COARRAY)
+#error "Fortuno: the MPI and the coarray interfaces can not be enabled in the same build"
+#endif
+
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains a type to deal with the coarray environment
 module fortuno_coarray_coaenv
   implicit none
@@ -116,3 +124,5 @@ contains
   end subroutine coa_env_broadcast_alloc_char
 
 end module fortuno_coarray_coaenv
+
+#endif

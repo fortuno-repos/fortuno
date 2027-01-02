@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Interface module for the Fortuno testing framework with the coarray interface.
 module fortuno_coarray
   use fortuno
@@ -14,3 +17,5 @@ module fortuno_coarray
   implicit none
 
 end module fortuno_coarray
+
+#endif

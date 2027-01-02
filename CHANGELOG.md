@@ -11,6 +11,9 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 ### New features
 
+- Fpm projects (fpm 0.13 or newer) can use the Fortuno repository directly. The
+  MPI and coarray interfaces are requested with the features `mpi` and `coarray`.
+
 - The interfaces can be requested as components, e.g.
   `find_package(Fortuno REQUIRED COMPONENTS mpi)`.
 
@@ -30,6 +33,10 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 
 ### Changes
+
+- The repositories `fortuno-fpm-serial`, `fortuno-fpm-mpi` and
+  `fortuno-fpm-coarray` are deprecated. Use directly the Fortuno repository
+  instead with fpm.
 
 - The examples are licensed under the BSD Zero Clause License (`0BSD`), so that
   they can be freely copied into other projects without attribution.

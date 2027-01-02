@@ -66,6 +66,7 @@ if with_mpi
     'fortuno_mpi',
     version: meson.project_version(),
     sources: fortuno_mpi_sources,
+    fortran_args: ['-DFORTUNO_WITH_MPI'],
     dependencies: fortuno_mpi_deps,
   )
 
@@ -89,7 +90,7 @@ if with_coarray
     version: meson.project_version(),
     sources: fortuno_coarray_sources,
     dependencies: fortuno_coarray_deps,
-    fortran_args: fflags_coarray,
+    fortran_args: ['-DFORTUNO_WITH_COARRAY'] + fflags_coarray,
     link_args: ldflags_coarray,
   )
 

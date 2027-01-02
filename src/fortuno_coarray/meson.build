@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
 fortuno_coarray_sources += files(
-  'coabasetypes.f90',
-  'coacmdapp.f90',
-  'coaconlogger.f90',
-  'coacontext.f90',
-  'coadriver.f90',
-  'coaenv.f90',
-  'coapurecase.f90',
-  'coapuresuite.f90',
-  'coatestinfo.f90',
+  'coabasetypes.F90',
+  'coacmdapp.F90',
+  'coaconlogger.F90',
+  'coacontext.F90',
+  'coadriver.F90',
+  'coaenv.F90',
+  'coapurecase.F90',
+  'coapuresuite.F90',
+  'coatestinfo.F90',
 )

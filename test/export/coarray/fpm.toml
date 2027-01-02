@@ -24,7 +24,7 @@ implicit-external = true
 source-form = "free"
 
 [dependencies]
-fortuno = { path = "../../../" }
+fortuno = { path = "../../../", features = ["coarray"] }
 
 [[executable]]
 name = "testapp"

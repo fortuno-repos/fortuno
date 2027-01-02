@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Interface module for the Fortuno testing framework with the MPI interface.
 module fortuno_mpi
   use fortuno
@@ -16,3 +19,5 @@ module fortuno_mpi
   implicit none
 
 end module fortuno_mpi
+
+#endif

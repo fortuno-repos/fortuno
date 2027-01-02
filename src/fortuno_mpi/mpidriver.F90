@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Implements a driver for mpi tests
 module fortuno_mpi_mpidriver
   use fortuno, only : init_test_driver, test_case_base, test_context, test_driver, test_suite_base,&
@@ -124,3 +127,5 @@ contains
   end subroutine mpi_runner_run_test
 
 end module fortuno_mpi_mpidriver
+
+#endif

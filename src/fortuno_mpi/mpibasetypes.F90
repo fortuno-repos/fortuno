@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains base type for mpi test suites
 module fortuno_mpi_mpibasetypes
   use fortuno, only : test_case_base, test_suite_base
@@ -97,3 +100,5 @@ contains
   end subroutine mpi_suite_base_tear_down
 
 end module fortuno_mpi_mpibasetypes
+
+#endif

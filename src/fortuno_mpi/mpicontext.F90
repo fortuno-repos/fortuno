@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains context extended for the MPI-case
 module fortuno_mpi_mpicontext
   use fortuno, only : context_factory, failure_location, test_context
@@ -149,3 +152,5 @@ contains
   end subroutine mpi_context_factory_create_context
 
 end module fortuno_mpi_mpicontext
+
+#endif
