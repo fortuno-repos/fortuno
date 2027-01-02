@@ -1,3 +1,6 @@
+! This file is part of Fortuno
+! SPDX-FileCopyrightText: The Fortuno authors
+! SPDX-License-Identifier: BSD-2-Clause-Patent
 
   !> Checks whether two integer values are equal
   function is_equal_r0_r0(value1, value2) result(checkresult)

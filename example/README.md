@@ -1,3 +1,10 @@
+<!--
+Licensed under the BSD Zero Clause License
+May be freely copied, modified and used without attribution.
+SPDX-FileCopyrightText: The Fortuno authors
+SPDX-License-Identifier: 0BSD
+-->
+
 # Fortuno examples
 
 Documented examples demonstrating the usage of the Fortuno unit testing

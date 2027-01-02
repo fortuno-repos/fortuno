@@ -1,3 +1,6 @@
+! This file is part of Fortuno
+! SPDX-FileCopyrightText: The Fortuno authors
+! SPDX-License-Identifier: BSD-2-Clause-Patent
 
   !> Checks whether two real numbers are close to each other.
   function is_close_r0_r0(value1, value2, rtol, atol) result(checkresult)

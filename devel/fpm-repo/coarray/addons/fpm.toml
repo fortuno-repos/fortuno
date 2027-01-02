@@ -1,3 +1,7 @@
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
 name = "fortuno"
 version = "0.1.90"
 license = "BSD-2-Clause-Patent"

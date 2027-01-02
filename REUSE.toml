@@ -1,0 +1,12 @@
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+# Licensing information for files which cannot contain a comment header
+
+version = 1
+
+[[annotations]]
+path = "VERSION"
+SPDX-FileCopyrightText = "The Fortuno authors"
+SPDX-License-Identifier = "BSD-2-Clause-Patent"

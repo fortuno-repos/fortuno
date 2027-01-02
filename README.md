@@ -1,3 +1,9 @@
+<!--
+This file is part of Fortuno
+SPDX-FileCopyrightText: The Fortuno authors
+SPDX-License-Identifier: BSD-2-Clause-Patent
+-->
+
 # Fortuno – flextensible unit testing framework for Fortran
 
 **Fortuno** (Fortran Unit Testing Objects) is a flexible & extensible,
@@ -578,3 +584,9 @@ This [OSI-approved](https://opensource.org/licenses/BSDplusPatent) license
 combines the 2-clause BSD license with an explicit patent grant from
 contributors. The SPDX license identifier for this project is
 [BSD-2-Clause-Patent](https://spdx.org/licenses/BSD-2-Clause-Patent.html).
+The copyright holders are the Fortuno authors (see [AUTHORS](AUTHORS)).
+
+The examples in [example/](example) are licensed under the [BSD Zero Clause
+License](LICENSES/0BSD.txt) (SPDX identifier `0BSD`), so that they can be freely
+copied into your own projects without attribution. The texts of all licenses
+used can be found in the [LICENSES/](LICENSES) directory.

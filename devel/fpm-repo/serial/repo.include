@@ -1,4 +1,11 @@
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+AUTHORS
 LICENSE.txt
+LICENSES/
+LICENSES/BSD-2-Clause-Patent.txt
 include/
 include/fortuno_serial.fpp
 src/

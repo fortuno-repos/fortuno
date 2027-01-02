@@ -1,3 +1,7 @@
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
 name: ci
 
 on:
@@ -271,8 +275,25 @@ jobs:
           ctest --test-dir ${BUILD_DIR} -C ${{ matrix.config }} --output-on-failure
 
 
+  #
+  # Check REUSE compliance (licensing information of all files)
+  #
+  reuse:
+
+    name: REUSE compliance
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Check-out code
+        uses: actions/checkout@v7
+
+      - name: Check REUSE compliance
+        uses: fsfe/reuse-action@v6
+
+
   deploy-fpm-repos:
-    needs: [build-and-test, cmake-variants]
+    needs: [build-and-test, cmake-variants, reuse]
     if: github.repository == 'fortuno-repos/fortuno' && github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
