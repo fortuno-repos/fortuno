@@ -21,3 +21,10 @@ rsync \
   ${SCRIPT_DIR}/../../ ${destdir}
 rsync -av ${SCRIPT_DIR}/common/addons/ ${destdir}
 rsync -av ${SCRIPT_DIR}/${configdir}/addons/ ${destdir}
+
+# The exported repositories do not have any features (the interface is always enabled), so that they
+# can also be used with fpm versions not supporting features (fpm < 0.13)
+# Note: BSD sed (macOS) needs a backup suffix for in-place editing
+manifest="${destdir}/test/export/${configdir}/fpm.toml"
+sed -i.bak 's/, features = \[[^]]*\]//' "${manifest}"
+rm "${manifest}.bak"

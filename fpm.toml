@@ -1,0 +1,44 @@
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+# The fpm schema used by the Tombi linter does not know the 'preprocess' and 'features' tables yet
+#:tombi schema.strict = false
+
+# Library-only build for fpm projects using Fortuno as dependency (fpm >= 0.13 needed). Use CMake to
+# develop Fortuno itself, to build the tests and examples, and to install the library.
+
+name = "fortuno"
+version = "VERSION"
+license = "BSD-2-Clause-Patent"
+author = "Fortuno authors"
+maintainer = "aradi@uni-bremen.de"
+copyright = "Copyright 2024, Fortuno authors"
+description = "Flexible & extensible object-oriented unit testing framework for Fortran"
+
+[library]
+source-dir = "src"
+include-dir = "include"
+
+# Needed, so that fpm evaluates the preprocessor guards (e.g. FORTUNO_WITH_MPI) of the sources when
+# scanning them, also if no feature is requested
+[preprocess.cpp]
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+
+# The serial interface is always available. The MPI and coarray interfaces are only compiled if the
+# 'mpi' or 'coarray' feature is requested by the project using Fortuno (e.g. 'features = ["mpi"]').
+[features]
+
+mpi.preprocess.cpp.macros = ["FORTUNO_WITH_MPI"]
+mpi.dependencies.mpi = "*"
+# Required by the MPI metapackage of fpm
+mpi.fortran.implicit-typing = true
+mpi.fortran.implicit-external = true
+
+# The coarray flags can not be set here, as fpm ignores the compiler and linker flags of
+# dependencies. The project using Fortuno must set them.
+coarray.preprocess.cpp.macros = ["FORTUNO_WITH_COARRAY"]

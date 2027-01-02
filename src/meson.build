@@ -13,11 +13,11 @@ fortuno_serial_sources += files(
 subdir('fortuno_serial')
 
 fortuno_mpi_sources += files(
-  'fortuno_mpi.f90'
+  'fortuno_mpi.F90'
 )
 subdir('fortuno_mpi')
 
 fortuno_coarray_sources += files(
-  'fortuno_coarray.f90'
+  'fortuno_coarray.F90'
 )
 subdir('fortuno_coarray')

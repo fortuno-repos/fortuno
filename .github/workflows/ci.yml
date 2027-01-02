@@ -189,9 +189,15 @@ jobs:
           rm -rf ${BUILD_DIR}
 
       - name: Test fpm export
+        # Note: With an empty runner, fpm would only print the names of the executables
+        run: |
+          fpm run -C test/export/${INTERFACE} ${RUN_PREFIX:+--runner "${RUN_PREFIX}"} testapp testapp_fpp
+          rm -rf test/export/${INTERFACE}/build
+
+      - name: Test deprecated fpm repository export
         run: |
           ./devel/fpm-repo/export-fpm-repo.sh ${INTERFACE} ${FPM_EXPORT_DIR}
-          FPM_FC=${FPM_FC} FPM_FFLAGS=${FPM_FFLAGS} fpm run -C ${FPM_EXPORT_DIR}/test/export/${INTERFACE} --runner "${RUN_PREFIX}" testapp testapp_fpp
+          fpm run -C ${FPM_EXPORT_DIR}/test/export/${INTERFACE} ${RUN_PREFIX:+--runner "${RUN_PREFIX}"} testapp testapp_fpp
           rm -rf ${FPM_EXPORT_DIR}
 
       - name: Test Meson pkgconfig export

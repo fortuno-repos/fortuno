@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains context extended for the coarray case
 module fortuno_coarray_coacontext
   use fortuno, only : context_factory, failure_location, test_context
@@ -148,3 +151,5 @@ contains
   end subroutine coa_context_factory_create_context
 
 end module fortuno_coarray_coacontext
+
+#endif

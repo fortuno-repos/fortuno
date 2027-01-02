@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Implements a driver for coarray tests
 module fortuno_coarray_coadriver
   use fortuno, only : init_test_driver, test_case_base, test_context, test_driver, test_runner,&
@@ -117,3 +120,5 @@ contains
   end subroutine coa_runner_run_test
 
 end module fortuno_coarray_coadriver
+
+#endif

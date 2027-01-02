@@ -13,3 +13,7 @@ copyright = "Copyright 2024, Fortuno authors"
 implicit-typing = false
 implicit-external = false
 source-form = "free"
+
+# This repository only offers the coarray interface, so it is always enabled
+[preprocess.cpp]
+macros = ["FORTUNO_WITH_COARRAY"]

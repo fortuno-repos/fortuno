@@ -18,3 +18,7 @@ source-form = "free"
 
 [dependencies]
 mpi = "*"
+
+# This repository only offers the MPI interface, so it is always enabled
+[preprocess.cpp]
+macros = ["FORTUNO_WITH_MPI"]

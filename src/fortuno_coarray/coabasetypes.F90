@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains base type for coarray test suites
 module fortuno_coarray_coabasetypes
   use fortuno, only : test_case_base, test_suite_base
@@ -105,3 +108,5 @@ contains
   end subroutine coa_pure_suite_base_tear_down
 
 end module fortuno_coarray_coabasetypes
+
+#endif

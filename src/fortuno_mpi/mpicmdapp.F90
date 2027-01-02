@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains the command line app for driving mpi tests
 module fortuno_mpi_mpicmdapp
   use fortuno, only : cmd_app, test_list
@@ -85,3 +88,5 @@ contains
   end subroutine init_mpi_cmd_app
 
 end module fortuno_mpi_mpicmdapp
+
+#endif

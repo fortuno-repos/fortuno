@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains a type to deal with the mpi environment
 module fortuno_mpi_mpienv
   use mpi_f08, only : MPI_Allreduce, MPI_CHAR, MPI_Comm, MPI_Comm_rank, MPI_Comm_size,&
@@ -155,3 +158,5 @@ contains
   end subroutine mpi_env_recv_alloc_char
 
 end module fortuno_mpi_mpienv
+
+#endif

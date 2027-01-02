@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains the implementation of the test logger for the mpi driver
 module fortuno_mpi_mpiconlogger
   use fortuno, only : str, console_logger, failure_info, nl
@@ -118,3 +121,5 @@ contains
   end subroutine mpi_console_logger_get_failure_info_repr
 
 end module fortuno_mpi_mpiconlogger
+
+#endif

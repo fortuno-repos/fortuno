@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains the MPI-extensions of test info structures
 module fortuno_mpi_mpitestinfo
   use fortuno, only : str, init_failure_location, failure_location, nl
@@ -73,3 +76,5 @@ contains
   end function mpi_failure_location_str
 
 end module fortuno_mpi_mpitestinfo
+
+#endif

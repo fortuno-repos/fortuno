@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains the coarray-extensions of test info structures
 module fortuno_coarray_coatestinfo
   use fortuno, only : str, init_failure_location, failure_location, nl
@@ -73,3 +76,5 @@ contains
   end function coa_failure_location_str
 
 end module fortuno_coarray_coatestinfo
+
+#endif

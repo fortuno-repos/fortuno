@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains the command line app for driving coa tests
 module fortuno_coarray_coacmdapp
   use fortuno, only : cmd_app, test_list
@@ -79,3 +82,5 @@ contains
   end subroutine init_coa_cmd_app
 
 end module fortuno_coarray_coacmdapp
+
+#endif

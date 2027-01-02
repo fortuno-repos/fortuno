@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Contains a trivial implementation for a serial suite
 module fortuno_mpi_mpisuite
   use fortuno, only : test_item, test_list
@@ -29,3 +32,5 @@ contains
   end function mpi_suite_item
 
 end module fortuno_mpi_mpisuite
+
+#endif

@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the coarray interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_COARRAY
+
 !> Contains the simplest possible parameterless coarray test implementation
 module fortuno_coarray_coapurecase
   use fortuno, only : test_item
@@ -65,3 +68,5 @@ contains
   end subroutine coa_pure_case_run
 
 end module fortuno_coarray_coapurecase
+
+#endif

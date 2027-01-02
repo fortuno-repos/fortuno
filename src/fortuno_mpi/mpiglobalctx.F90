@@ -2,6 +2,9 @@
 ! SPDX-FileCopyrightText: The Fortuno authors
 ! SPDX-License-Identifier: BSD-2-Clause-Patent
 
+! Compiled only if the MPI interface is requested (fpm compiles all source files)
+#ifdef FORTUNO_WITH_MPI
+
 !> Global serial context to avoid explicit passing of context when using non-threaded serial driver
 module fortuno_mpi_mpiglobalctx
   use mpi_f08, only : mpi_comm
@@ -183,3 +186,5 @@ contains
   end function num_ranks
 
 end module fortuno_mpi_mpiglobalctx
+
+#endif

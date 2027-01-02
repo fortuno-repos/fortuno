@@ -12,7 +12,7 @@ src/
 src/fortuno.f90
 src/fortuno/
 src/fortuno/**
-src/fortuno_coarray.f90
+src/fortuno_coarray.F90
 src/fortuno_coarray/
 src/fortuno_coarray/**
 test/

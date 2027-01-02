@@ -87,28 +87,69 @@ If your project is built with Fpm, CMake or Meson, you can seamlessly download
 and build Fortuno as part of your project's build process. The setup steps
 differ depending on the build system you are using:
 
-- **Fpm**: Add Fortuno as a development dependency in your `fpm.toml` file:
+- **Fpm** (version 0.13 or newer): Add Fortuno as a development dependency in
+  your `fpm.toml` file:
 
   - **Serial interface**:
 
     ```toml
     [dev-dependencies]
-    fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-serial.git" }
+    fortuno = { git = "https://github.com/fortuno-repos/fortuno.git" }
     ```
 
-  - **MPI interface**:
+  - **MPI interface**: Request the `mpi` feature and declare the MPI metapackage
+    of fpm as dependency:
+
+    ```toml
+    [dependencies]
+    mpi = "*"
+
+    [dev-dependencies]
+    fortuno = { git = "https://github.com/fortuno-repos/fortuno.git", features = ["mpi"] }
+
+    # Required by the MPI metapackage
+    [fortran]
+    implicit-typing = true
+    implicit-external = true
+    ```
+
+  - **Coarray interface**: Request the `coarray` feature:
 
     ```toml
     [dev-dependencies]
-    fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-mpi.git" }
+    fortuno = { git = "https://github.com/fortuno-repos/fortuno.git", features = ["coarray"] }
     ```
 
-  - **Coarray interface**:
+    Fpm ignores the compiler and linker flags of dependencies, so your project
+    must set the coarray flags (see the table in the CMake section below). Pass
+    them on the command line, e.g.
+
+    ```sh
+    fpm test --flag "-coarray" --link-flag "-coarray"
+    ```
+
+    or add them to the build profiles in your `fpm.toml` file:
 
     ```toml
-    [dev-dependencies]
-    fortuno = { git = "https://github.com/fortuno-repos/fortuno-fpm-coarray.git" }
+    [features]
+    coarray.ifx.flags = "-coarray"
+    coarray.ifx.link-time-flags = "-coarray"
+
+    [profiles]
+    debug = ["debug", "coarray"]
+    release = ["release", "coarray"]
     ```
+
+    In the latter case, always select a profile (e.g. `fpm test --profile
+    debug`), as the flags are not used otherwise.
+
+  The `mpi` and the `coarray` features can not be combined. If fpm reports that
+  it is *unable to find source for module dependency* `fortuno_mpi` or
+  `fortuno_coarray`, the corresponding feature has not been requested.
+
+  *Note*: The repositories `fortuno-fpm-serial`, `fortuno-fpm-mpi` and
+  `fortuno-fpm-coarray`, which had to be used in fpm projects previously, are
+  deprecated.
 
 - **CMake** (version 3.25 or newer): Add the relevant snippet to your
   `CMakeLists.txt` file:
