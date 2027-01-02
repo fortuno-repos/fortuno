@@ -1,3 +1,9 @@
+<!--
+This file is part of Fortuno
+SPDX-FileCopyrightText: The Fortuno authors
+SPDX-License-Identifier: BSD-2-Clause-Patent
+-->
+
 # Changelog
 
 
@@ -20,8 +26,13 @@
   Fortuno's own coarray tests can be configured with the
   `FORTUNO_TEST_COARRAY_*` options.
 
+- Fortuno is compliant with the [REUSE specification](https://reuse.software).
+
 
 ### Changes
+
+- The examples are licensed under the BSD Zero Clause License (`0BSD`), so that
+  they can be freely copied into other projects without attribution.
 
 - CMake 3.25 or newer is required.
 

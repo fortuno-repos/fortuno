@@ -1,6 +1,7 @@
-! This file is part of Fortuno.
-! Licensed under the BSD-2-Clause Plus Patent license.
-! SPDX-License-Identifier: BSD-2-Clause-Patent
+! Licensed under the BSD Zero Clause License
+! May be freely copied, modified and used without attribution.
+! SPDX-FileCopyrightText: The Fortuno authors
+! SPDX-License-Identifier: 0BSD
 
 !> Demo for realizing fixtured tests by overriding the run() method of the test_case object.
 module test_fixtured

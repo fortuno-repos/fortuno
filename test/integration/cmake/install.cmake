@@ -1,5 +1,5 @@
-# This file is part of Fortuno.
-# Licensed under the BSD-2-Clause Plus Patent license.
+# This file is part of Fortuno
+# SPDX-FileCopyrightText: The Fortuno authors
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
 # Installs Fortuno from a build tree into a freshly created prefix

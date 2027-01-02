@@ -1,6 +1,7 @@
-# This file is part of Fortuno.
-# Licensed under the BSD-2-Clause Plus Patent license.
-# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Licensed under the BSD Zero Clause License
+# May be freely copied, modified and used without attribution.
+# SPDX-FileCopyrightText: The Fortuno authors
+# SPDX-License-Identifier: 0BSD
 
 list(APPEND CMAKE_MESSAGE_CONTEXT Example)
 
