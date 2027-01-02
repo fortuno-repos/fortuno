@@ -3,7 +3,22 @@
 
 ## Unreleased
 
-The CMake build system has been refactored.
+### New features
+
+- The interfaces can be requested as components, e.g.
+  `find_package(Fortuno REQUIRED COMPONENTS mpi)`.
+
+- All targets linking to Fortuno obtain the necessary coarray flags
+  automatically.
+
+- The variables `Fortuno_FYPP_INCLUDE_DIR` and `Fortuno_COARRAY_COMPILE_OPTIONS`
+  are provided to projects using Fortuno.
+
+- The examples are standalone CMake projects.
+
+- The number of images, the launcher and the environment variables used for
+  Fortuno's own coarray tests can be configured with the
+  `FORTUNO_TEST_COARRAY_*` options.
 
 
 ### Changes
@@ -35,22 +50,11 @@ The CMake build system has been refactored.
   | `FORTUNO_FFLAGS_COARRAY`     | `FORTUNO_COARRAY_FLAGS`    |
   | `FORTUNO_LDFLAGS_COARRAY`    | `FORTUNO_COARRAY_FLAGS`    |
 
+- The Meson option `with_examples` has been renamed to `build_examples`. The old
+  name still works, but is deprecated and will be removed in a future release.
+
 - The options `FORTUNO_WITH_FPP` and `FORTUNO_FFLAGS_FPP` and the file
   `config.cmake` have been removed.
-
-
-### New features
-
-- The interfaces can be requested as components, e.g.
-  `find_package(Fortuno REQUIRED COMPONENTS mpi)`.
-
-- All targets linking to Fortuno obtain the necessary coarray flags
-  automatically.
-
-- The variables `Fortuno_FYPP_INCLUDE_DIR` and `Fortuno_COARRAY_COMPILE_OPTIONS`
-  are provided to projects using Fortuno.
-
-- The examples are standalone CMake projects.
 
 
 ### Fixes

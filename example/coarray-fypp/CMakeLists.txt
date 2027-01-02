@@ -47,7 +47,9 @@ add_executable(
   testapp.f90
   ${f90_sources}
 )
-target_link_libraries(example_coarray_fypp_testapp PRIVATE example_coarray_fypp_mylib Fortuno::fortuno_coarray)
+target_link_libraries(
+  example_coarray_fypp_testapp PRIVATE example_coarray_fypp_mylib Fortuno::fortuno_coarray
+)
 
 # Note: when run with more than two images, some of the tests fail on purpose to demonstrate how
 # Fortuno reports failures. The number of images depends on the settings of the coarray runtime.

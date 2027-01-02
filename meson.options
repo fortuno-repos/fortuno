@@ -8,7 +8,14 @@ option('with_mpi', type: 'boolean', value: false, description: 'Build MPI interf
 
 option('with_coarray', type: 'boolean', value: false, description: 'Build coarray interface')
 
-option('with_examples', type: 'boolean', value: false, description: 'Build examples')
+option('build_examples', type: 'boolean', value: false, description: 'Build examples')
+
+# Option renamed after version 0.1.0
+# TODO: Remove the old name after the next release
+option(
+  'with_examples', type: 'boolean', value: false, deprecated: 'build_examples',
+  description: 'Deprecated, use build_examples instead'
+)
 
 option(
   'fflags_threadsafe', type: 'array', value: [],

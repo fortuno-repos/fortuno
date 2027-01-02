@@ -26,13 +26,14 @@ foreach (
   list(APPEND common_options "-D${var}=${${var}}")
 endforeach ()
 
-set(example_options "-DCMAKE_BUILD_TYPE=$<CONFIG>" "-DCMAKE_PREFIX_PATH=${prefix}")
+# Additional settings for the projects using the installed Fortuno (all except the subproject test)
+set(installed_fortuno_options "-DCMAKE_BUILD_TYPE=$<CONFIG>" "-DCMAKE_PREFIX_PATH=${prefix}")
 find_program(FYPP_EXECUTABLE fypp)
 if (FYPP_EXECUTABLE)
-  list(APPEND example_options "-DFYPP_EXECUTABLE=${FYPP_EXECUTABLE}")
+  list(APPEND installed_fortuno_options "-DFYPP_EXECUTABLE=${FYPP_EXECUTABLE}")
 endif ()
 if (MPI_Fortran_COMPILER)
-  list(APPEND example_options "-DMPI_Fortran_COMPILER=${MPI_Fortran_COMPILER}")
+  list(APPEND installed_fortuno_options "-DMPI_Fortran_COMPILER=${MPI_Fortran_COMPILER}")
 endif ()
 
 
@@ -53,6 +54,7 @@ set_tests_properties(install_fortuno PROPERTIES FIXTURES_SETUP fortuno_installed
 #
 # The test provides the fixture <name>. With NO_BUILD_TYPE, the build type is left unset (except for
 # multi-config generators, where the configuration is selected when building).
+#
 function (fortuno_add_build_test)
   cmake_parse_arguments(
     PARSE_ARGV 0 arg "NO_BUILD_TYPE" "NAME;SOURCE_DIR;BUILD_DIR;PROJECT" "OPTIONS"
@@ -76,39 +78,39 @@ function (fortuno_add_build_test)
 endfunction ()
 
 
-# Adds a test running the test app of an example
+# Adds a test running an executable
 #
-# Usage: fortuno_add_example_run(
+# Usage: fortuno_add_run_test(
 #   NAME <name> INTERFACE <serial|mpi|coarray> FIXTURE <fixture> EXECUTABLE <executable>
 #   [NPROCS <nprocs>] [ARGS <argument>...]
 # )
 #
 # NPROCS is the number of the MPI processes or coarray images (ignored for the serial interface).
-function (fortuno_add_example_run)
+#
+function (fortuno_add_run_test)
   cmake_parse_arguments(PARSE_ARGV 0 arg "" "NAME;INTERFACE;FIXTURE;EXECUTABLE;NPROCS" "ARGS")
-  if (arg_INTERFACE STREQUAL "mpi")
-    add_test(
-      NAME ${arg_NAME}
-      COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${arg_NPROCS} ${MPIEXEC_PREFLAGS}
-          "${arg_EXECUTABLE}" ${MPIEXEC_POSTFLAGS} ${arg_ARGS}
-    )
-    set_tests_properties(${arg_NAME} PROPERTIES PROCESSORS ${arg_NPROCS})
-  elseif (arg_INTERFACE STREQUAL "coarray")
-    set(launcher ${FORTUNO_TEST_COARRAY_LAUNCHER})
-    if (launcher)
-      list(APPEND launcher ${arg_NPROCS})
-    endif ()
-    add_test(NAME ${arg_NAME} COMMAND ${launcher} "${arg_EXECUTABLE}" ${arg_ARGS})
-    fortuno_get_coarray_env(env ${arg_NPROCS})
-    set_tests_properties(
-      ${arg_NAME} PROPERTIES PROCESSORS ${arg_NPROCS} ENVIRONMENT "${env}"
-    )
-  else ()
-    add_test(NAME ${arg_NAME} COMMAND "${arg_EXECUTABLE}" ${arg_ARGS})
-    fortuno_set_single_image(${arg_NAME})
+  set(launcher)
+  set(postflags)
+  set(nprocs ${arg_NPROCS})
+  if (arg_INTERFACE STREQUAL "serial")
+    set(nprocs 1)
+  elseif (arg_INTERFACE STREQUAL "mpi")
+    set(launcher ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${nprocs} ${MPIEXEC_PREFLAGS})
+    set(postflags ${MPIEXEC_POSTFLAGS})
+  elseif (FORTUNO_TEST_COARRAY_LAUNCHER)
+    set(launcher ${FORTUNO_TEST_COARRAY_LAUNCHER} ${nprocs})
   endif ()
+
+  add_test(NAME ${arg_NAME} COMMAND ${launcher} "${arg_EXECUTABLE}" ${postflags} ${arg_ARGS})
   # Parallel runs may hang, if one of the processes or images crashes
-  set_tests_properties(${arg_NAME} PROPERTIES TIMEOUT 60 FIXTURES_REQUIRED ${arg_FIXTURE})
+  set_tests_properties(
+    ${arg_NAME} PROPERTIES PROCESSORS ${nprocs} TIMEOUT 60 FIXTURES_REQUIRED ${arg_FIXTURE}
+  )
+  # In coarray enabled builds, the serial examples are coarray programs as well
+  if (FORTUNO_WITH_COARRAY)
+    fortuno_get_coarray_env(env ${nprocs})
+    set_tests_properties(${arg_NAME} PROPERTIES ENVIRONMENT "${env}")
+  endif ()
 endfunction ()
 
 
@@ -144,7 +146,7 @@ function (fortuno_add_example_tests name)
     SOURCE_DIR "${PROJECT_SOURCE_DIR}/example/${name}"
     BUILD_DIR "${build_dir}"
     PROJECT fortuno_${id}
-    OPTIONS ${example_options}
+    OPTIONS ${installed_fortuno_options}
   )
   set_tests_properties(${id}_build PROPERTIES FIXTURES_REQUIRED fortuno_installed)
 
@@ -166,25 +168,25 @@ function (fortuno_add_example_tests name)
 
   # The intended failures of the coarray examples do not occur with a single image
   if (NOT (arg_INTERFACE STREQUAL "coarray" AND coarray_single_image))
-    fortuno_add_example_run(NAME ${id}_demo ${run_options} NPROCS ${demo_nprocs})
+    fortuno_add_run_test(NAME ${id}_demo ${run_options} NPROCS ${demo_nprocs})
     set_tests_properties(
       ${id}_demo PROPERTIES
       PASS_REGULAR_EXPRESSION "${arg_FAILURE}.*# Test runs\nTotal: +${arg_TOTAL}\n.*FAILED"
     )
     if (arg_CHECK_EXIT_CODES)
-      fortuno_add_example_run(NAME ${id}_exit_failure ${run_options} NPROCS ${demo_nprocs})
+      fortuno_add_run_test(NAME ${id}_exit_failure ${run_options} NPROCS ${demo_nprocs})
       set_tests_properties(${id}_exit_failure PROPERTIES WILL_FAIL TRUE)
       set_property(TEST ${id}_exit_failure APPEND PROPERTY ENVIRONMENT ${sanitizer_env})
     endif ()
   endif ()
 
-  fortuno_add_example_run(NAME ${id}_pass ${run_options} NPROCS 2 ARGS ${arg_PASS_ARGS})
+  fortuno_add_run_test(NAME ${id}_pass ${run_options} NPROCS 2 ARGS ${arg_PASS_ARGS})
   set_tests_properties(
     ${id}_pass PROPERTIES
     PASS_REGULAR_EXPRESSION "# Test runs\nTotal: +${arg_PASS_TOTAL}\nSucceeded: +${arg_PASS_TOTAL} "
   )
   if (arg_CHECK_EXIT_CODES)
-    fortuno_add_example_run(NAME ${id}_exit_success ${run_options} NPROCS 2 ARGS ${arg_PASS_ARGS})
+    fortuno_add_run_test(NAME ${id}_exit_success ${run_options} NPROCS 2 ARGS ${arg_PASS_ARGS})
     set_property(TEST ${id}_exit_success APPEND PROPERTY ENVIRONMENT ${sanitizer_env})
   endif ()
 endfunction ()
@@ -251,7 +253,7 @@ fortuno_add_build_test(
   SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/missing_component"
   BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/missing_component"
   PROJECT fortuno_test_missing_component
-  OPTIONS ${example_options}
+  OPTIONS ${installed_fortuno_options}
 )
 set_tests_properties(missing_component PROPERTIES FIXTURES_REQUIRED fortuno_installed)
 
@@ -267,5 +269,7 @@ fortuno_add_build_test(
   NO_BUILD_TYPE
   OPTIONS "-DFORTUNO_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
 )
-add_test(NAME subproject_run COMMAND "${build_dir}${config_subdir}/testapp")
-set_tests_properties(subproject_run PROPERTIES FIXTURES_REQUIRED subproject_build)
+fortuno_add_run_test(
+  NAME subproject_run INTERFACE serial FIXTURE subproject_build
+  EXECUTABLE "${build_dir}${config_subdir}/testapp"
+)

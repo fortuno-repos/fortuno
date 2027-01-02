@@ -5,13 +5,10 @@
 list(APPEND CMAKE_MESSAGE_CONTEXT Test)
 
 # Sets the variable <env_var> to the environment settings (list) selecting <nimages> images in the
-# coarray runtimes of the different compilers (gfortran, Intel, NAG)
+# coarray runtimes, using the environment variables listed in FORTUNO_TEST_COARRAY_ENV_VARS
 function (fortuno_get_coarray_env env_var nimages)
-  set(${env_var}
-    GFORTRAN_NUM_IMAGES=${nimages}
-    FOR_COARRAY_NUM_IMAGES=${nimages}
-    NAGFORTRAN_NUM_IMAGES=${nimages}
-  )
+  set(${env_var} "${FORTUNO_TEST_COARRAY_ENV_VARS}")
+  list(TRANSFORM ${env_var} APPEND "=${nimages}")
   return(PROPAGATE ${env_var})
 endfunction ()
 

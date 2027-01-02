@@ -27,7 +27,9 @@ add_executable(
   testapp.f90
   test_simple_fpp.F90
 )
-target_link_libraries(example_coarray_fpp_testapp PRIVATE example_coarray_fpp_mylib Fortuno::fortuno_coarray)
+target_link_libraries(
+  example_coarray_fpp_testapp PRIVATE example_coarray_fpp_mylib Fortuno::fortuno_coarray
+)
 if (CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
   # The expanded macros can exceed the default line length limit
   target_compile_options(example_coarray_fpp_testapp PRIVATE -ffree-line-length-none)

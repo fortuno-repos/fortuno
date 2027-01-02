@@ -2,12 +2,9 @@
 # Licensed under the BSD-2-Clause Plus Patent license.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
-# The CMake config files were created based on the public template at
-# https://github.com/LecrisUT/CMake-Template
-
 #[=================================================================================================[
-#                                 Basic project definition                                        #
-]=================================================================================================]
+#                                 Basic project definition                                         #
+#]=================================================================================================]
 
 cmake_minimum_required(VERSION 3.25...4.1)
 
@@ -34,8 +31,8 @@ include(FortunoHelpers)
 fortuno_check_source_version()
 
 #[=================================================================================================[
-#                           Build configuration options                                           #
-]=================================================================================================]
+#                           Build configuration options                                            #
+#]=================================================================================================]
 
 # Options renamed after version 0.1.0
 # TODO: Remove the old names after the next release
@@ -129,7 +126,13 @@ set(
   FORTUNO_TEST_COARRAY_LAUNCHER
   ""
   CACHE STRING
-  "Fortuno: Launcher for the coarray tests, the number of images is appended (e.g. 'cafrun;-n')"
+  "Fortuno: Coarray test launcher, number of images is appended (empty: start tests directly)"
+)
+set(
+  FORTUNO_TEST_COARRAY_ENV_VARS
+  "GFORTRAN_NUM_IMAGES;FOR_COARRAY_NUM_IMAGES;NAGFORTRAN_NUM_IMAGES"
+  CACHE STRING
+  "Fortuno: Environment variables set to the number of images when running the coarray tests"
 )
 
 # Settings rarely needed by users (shown only in the advanced view of ccmake and cmake-gui)
@@ -139,11 +142,12 @@ mark_as_advanced(
   FORTUNO_TEST_MPI_NPROCS
   FORTUNO_TEST_COARRAY_NIMAGES
   FORTUNO_TEST_COARRAY_LAUNCHER
+  FORTUNO_TEST_COARRAY_ENV_VARS
 )
 
 #[=================================================================================================[
-#                            Project configuration                                                #
-]=================================================================================================]
+#                            Project configuration                                                 #
+#]=================================================================================================]
 
 if (FORTUNO_INSTALL)
   include(CMakePackageConfigHelpers)
@@ -174,8 +178,8 @@ if (FORTUNO_WITH_COARRAY)
 endif ()
 
 #[=================================================================================================[
-#                                 Build definitions                                               #
-]=================================================================================================]
+#                                 Build definitions                                                #
+#]=================================================================================================]
 
 add_subdirectory(include)
 add_subdirectory(src)
@@ -204,8 +208,8 @@ if (FORTUNO_BUILD_TESTS)
 endif ()
 
 #[=================================================================================================[
-#                                 Install or Export                                               #
-]=================================================================================================]
+#                                 Install or Export                                                #
+#]=================================================================================================]
 
 if (FORTUNO_INSTALL)
 

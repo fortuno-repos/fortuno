@@ -2,8 +2,6 @@
 # Licensed under the BSD-2-Clause Plus Patent license.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 
-# Each example is a standalone project, which uses here the Fortuno targets of this build
-
 list(APPEND CMAKE_MESSAGE_CONTEXT Example)
 
 # The Fypp examples are only built, if Fypp is found

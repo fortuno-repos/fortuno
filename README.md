@@ -280,6 +280,24 @@ configuration step:
 If Open MPI refuses to start the tests due to the lack of free processor cores,
 configure with `-DMPIEXEC_PREFLAGS=--oversubscribe`.
 
+By default, the coarray tests are started directly, and the number of images is
+passed in the environment variables used by gfortran, ifx and nagfor. The
+following options adapt this to other setups:
+
+- `FORTUNO_TEST_COARRAY_NIMAGES`: Number of images (default: 4, at least 3).
+  Some tests always use fewer images.
+
+- `FORTUNO_TEST_COARRAY_LAUNCHER`: Launcher for coarray programs, if they can
+  not be started directly. The number of images is appended to it, e.g.
+  `-DFORTUNO_TEST_COARRAY_LAUNCHER="cafrun;-n"`.
+
+- `FORTUNO_TEST_COARRAY_ENV_VARS`: Names of the environment variables specifying
+  the number of images. Set it, if your compiler uses a different one, e.g.
+  `-DFORTUNO_TEST_COARRAY_ENV_VARS="MYCOMPILER_NUM_IMAGES"`.
+
+These options only affect Fortuno's own tests. See [Running the
+tests](#running-the-tests) for setting the number of images in your project.
+
 
 #### Using the installed library
 
@@ -493,6 +511,21 @@ features of your build system:
   ```sh
   meson test -v -C _build
   ```
+
+Coarray tests started without a launcher use the default number of images of your
+compiler, unless you set the appropriate environment variable:
+
+| Compiler                        | Environment variable     |
+|---------------------------------|--------------------------|
+| `ifx`                           | `FOR_COARRAY_NUM_IMAGES` |
+| `nagfor`                        | `NAGFORTRAN_NUM_IMAGES`  |
+| `gfortran` (`-fcoarray=shared`) | `GFORTRAN_NUM_IMAGES`    |
+
+You can export it in your shell or, when using CMake, set it for the given test:
+
+```cmake
+set_tests_properties(factorial PROPERTIES ENVIRONMENT "GFORTRAN_NUM_IMAGES=4")
+```
 
 The test results are conveyed through the exit code of the test app: zero
 indicates success, while a non-zero value signals a failure. Additionally,
